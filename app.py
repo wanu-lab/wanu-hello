@@ -5,7 +5,7 @@ import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 # 연습: 따옴표 안의 글자만 바꾼다
-MESSAGE = "wanu-hello: 첫 번째 글자"
+MESSAGE = "wanu-hello: 두 번째 글자"
 
 PORT = 8080
 
