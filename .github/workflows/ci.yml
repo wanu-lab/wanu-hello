@@ -1,0 +1,14 @@
+name: ci
+# 검사의 내용은 wanu-lab/.github 에 있고, 여러 레포가 같은 것을 쓴다
+on:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  secrets:
+    uses: wanu-lab/.github/.github/workflows/secret-scan.yml@f72bf21469c28d0570409c426155a01f1f70a795 # v1.0.0
+  python:
+    uses: wanu-lab/.github/.github/workflows/python-ci.yml@f72bf21469c28d0570409c426155a01f1f70a795 # v1.0.0

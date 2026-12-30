@@ -1,0 +1,46 @@
+name: image
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  # PR 은 새 push 가 오면 앞의 것을 멈춘다. main 은 커밋마다 끝까지 돈다
+  group: image-${{ github.event_name == 'push' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  # PR: 만들어서 켜 보기만 한다. 올릴 권한이 없다
+  build:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 만들어서 켜 보기
+        run: bash ci/image.sh build
+  # main 에 merge 된 뒤에만 올린다
+  publish:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 만들어서 켜 보기
+        run: bash ci/image.sh build
+      - name: GHCR 에 올리기
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          bash ci/image.sh push
+      - name: 로그인 지우기
+        if: ${{ always() }}
+        run: docker logout ghcr.io
